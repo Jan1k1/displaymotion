@@ -18,6 +18,16 @@ publishing {
         create<MavenPublication>("maven") {
             artifactId = "displaymotion-paper"
             from(components["java"])
+            pom {
+                name.set("displaymotion-paper")
+                description.set("Animate vanilla item, block and text displays on Paper with packets through PacketEvents")
+                licenses {
+                    license {
+                        name.set("GNU General Public License v3.0")
+                        url.set("https://www.gnu.org/licenses/gpl-3.0.html")
+                    }
+                }
+            }
         }
     }
 }

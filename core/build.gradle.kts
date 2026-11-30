@@ -16,6 +16,16 @@ publishing {
         create<MavenPublication>("maven") {
             artifactId = "displaymotion-core"
             from(components["java"])
+            pom {
+                name.set("displaymotion-core")
+                description.set("Math and animations of displaymotion, no dependencies")
+                licenses {
+                    license {
+                        name.set("MIT License")
+                        url.set("https://opensource.org/licenses/MIT")
+                    }
+                }
+            }
         }
     }
 }

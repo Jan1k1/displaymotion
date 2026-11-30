@@ -34,4 +34,41 @@ subprojects {
             useJUnitPlatform()
         }
     }
+
+    plugins.withType<MavenPublishPlugin> {
+        extensions.configure<JavaPluginExtension> {
+            withSourcesJar()
+            withJavadocJar()
+        }
+
+        tasks.withType<Javadoc>().configureEach {
+            (options as StandardJavadocDocletOptions).addBooleanOption("Xdoclint:all,-missing", true)
+        }
+
+        extensions.configure<PublishingExtension> {
+            repositories {
+                // codemc gives every user an own repo. jenkins sets ORG_GRADLE_PROJECT_codemcUsername and codemcPassword
+                maven(url = "https://repo.codemc.io/repository/jan1k1/") {
+                    name = "codemc"
+                    credentials(PasswordCredentials::class)
+                }
+            }
+
+            publications.withType<MavenPublication>().configureEach {
+                pom {
+                    url.set("https://github.com/Jan1k1/displaymotion")
+                    scm {
+                        url.set("https://github.com/Jan1k1/displaymotion")
+                        connection.set("scm:git:https://github.com/Jan1k1/displaymotion.git")
+                    }
+                    developers {
+                        developer {
+                            id.set("Jan1k1")
+                            name.set("Jan1k1")
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
