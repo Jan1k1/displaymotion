@@ -28,10 +28,10 @@ Two ways. Both have the same API.
 
 ```kotlin
 repositories { maven("https://jitpack.io") }
-dependencies { compileOnly("com.github.Jan1k1.displaymotion:displaymotion-paper:v0.4.0") }
+dependencies { compileOnly("com.github.Jan1k1.displaymotion:displaymotion-paper:v0.5.0") }
 ```
 
-The same jars are on CodeMC. Use `maven("https://repo.codemc.io/repository/jan1k1/")` and `compileOnly("org.jan1k:displaymotion-paper:0.4.0")` if you do not want JitPack.
+The same jars are on CodeMC. Use `maven("https://repo.codemc.io/repository/jan1k1/")` and `compileOnly("org.jan1k:displaymotion-paper:0.5.0")` if you do not want JitPack.
 
 **Shaded way.** You put the library in your own jar with `implementation(...)`. The server owner installs the PacketEvents plugin and you write `depend: [packetevents]`. No extra jar from us.
 
