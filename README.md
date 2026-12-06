@@ -31,6 +31,8 @@ repositories { maven("https://jitpack.io") }
 dependencies { compileOnly("com.github.Jan1k1.displaymotion:displaymotion-paper:v0.4.0") }
 ```
 
+The same jars are on CodeMC. Use `maven("https://repo.codemc.io/repository/jan1k1/")` and `compileOnly("org.jan1k:displaymotion-paper:0.4.0")` if you do not want JitPack.
+
 **Shaded way.** You put the library in your own jar with `implementation(...)`. The server owner installs the PacketEvents plugin and you write `depend: [packetevents]`. No extra jar from us.
 
 Details: [Getting started](docs/getting-started.md).

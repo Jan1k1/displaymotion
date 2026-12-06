@@ -54,6 +54,18 @@ dependencies {
 
 `compileOnly` means: use it to build, but do not put it in the jar. The server has the library already. You do not need PacketEvents in your build.
 
+The same jars are on CodeMC, if you do not want JitPack. Change the repository and the dependency like this:
+
+```kotlin
+repositories {
+    maven("https://repo.codemc.io/repository/jan1k1/")
+}
+
+dependencies {
+    compileOnly("org.jan1k:displaymotion-paper:0.4.0")
+}
+```
+
 Your `src/main/resources/plugin.yml`:
 
 ```yaml
