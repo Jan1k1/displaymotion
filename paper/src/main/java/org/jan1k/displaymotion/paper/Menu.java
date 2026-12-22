@@ -65,6 +65,7 @@ public final class Menu {
     private MotionDisplay display;
     private boolean closed;
     private Player owner;
+    private double closeBeyond;
 
     Menu(DisplayMotion motion, Location location) {
         this.motion = motion;
@@ -93,6 +94,20 @@ public final class Menu {
     public Menu panel(BlockData panel) {
         requireNotOpen();
         this.panel = panel;
+        return this;
+    }
+
+    /**
+     * A menu from {@link #open(Player)} closes by itself when that player goes farther than this many blocks
+     * from it, or to another world. {@code 0} is off, the default. Before {@link #open(Player)}.
+     * @throws IllegalArgumentException if it is less than 0
+     */
+    public Menu closeBeyond(double blocks) {
+        requireNotOpen();
+        if (!(blocks >= 0)) {
+            throw new IllegalArgumentException("closeBeyond is 0 or more, got " + blocks);
+        }
+        this.closeBeyond = blocks;
         return this;
     }
 
@@ -133,6 +148,9 @@ public final class Menu {
         requireNotOpen();
         if (buttons.isEmpty()) {
             throw new IllegalStateException("add a button first");
+        }
+        if (player == null && closeBeyond > 0) {
+            throw new IllegalStateException("closeBeyond is for open(player), a menu for everybody stays");
         }
         ModelBuilder model = motion.model(location);
         int index = 0;
@@ -227,12 +245,21 @@ public final class Menu {
         if (!isOpen()) {
             return true;
         }
-        if (!owner.isConnected()) {
+        Location at = display.location();
+        if (!owner.isConnected() || (closeBeyond > 0 && !at.isWorldLoaded())) {
             closed = true;
             display.remove();
             return true;
         }
+        if (closeBeyond > 0 && tooFar(at, owner.getLocation(), closeBeyond)) {
+            close();
+            return true;
+        }
         return false;
+    }
+
+    static boolean tooFar(Location menu, Location player, double blocks) {
+        return !Objects.equals(menu.getWorld(), player.getWorld()) || menu.distanceSquared(player) > blocks * blocks;
     }
 
     // main thread, from the display

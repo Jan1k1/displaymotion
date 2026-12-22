@@ -197,6 +197,7 @@ Buttons in a grid, each one an item with a label. Players click them like a sign
 Menu shop = motion.menu(location)                      // faces where the location looks, location is the bottom center
         .title(Component.text("Shop", NamedTextColor.GOLD))
         .columns(3)
+        .closeBeyond(8)                                // closes when the player walks 8 blocks away
         .button("sword", ItemStack.of(Material.DIAMOND_SWORD), Component.text("Sword"), click -> buy(click.player(), "sword"))
         .button("bow", ItemStack.of(Material.BOW), Component.text("Bow"), click -> buy(click.player(), "bow"))
         .button("close", ItemStack.of(Material.BARRIER), Component.text("Close"), click -> click.menu().close())
@@ -210,6 +211,7 @@ shop.close();                                          // pops out and removes i
 - A click on a button runs its code on the main thread and the button bumps. The click has `player()`, `menu()`, `button()` (the id) and `leftClick()`.
 - `label(id, text)` changes a label for everybody, `label(player, id, text)` for one player. `item(id, itemStack)` swaps the icon.
 - `panel(blockData)` changes the square behind each button, `null` is no panel. The default is black stained glass.
+- A menu from `open(player)` goes away when that player leaves the server. With `closeBeyond(blocks)` it also closes when they walk away or change world. A menu for everybody stays.
 - Set it up before `open`. Up to 9 columns and 54 buttons. `display()` gives the display under it for glow, hide and show.
 - Call it on the main thread. Try it with `/dm menu`.
 

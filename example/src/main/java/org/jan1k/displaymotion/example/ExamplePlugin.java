@@ -784,7 +784,8 @@ public final class ExamplePlugin extends JavaPlugin implements Listener {
         }
         Map<String, Integer> bought = new HashMap<>();
         Menu shop = motion.menu(inFront(player, 3))
-                .title(Component.text("Shop", NamedTextColor.GOLD));
+                .title(Component.text("Shop", NamedTextColor.GOLD))
+                .closeBeyond(8);
         Map<String, Material> wares = new LinkedHashMap<>();
         wares.put("Sword", Material.DIAMOND_SWORD);
         wares.put("Bow", Material.BOW);
