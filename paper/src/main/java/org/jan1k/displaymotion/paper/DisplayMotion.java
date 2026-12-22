@@ -65,6 +65,8 @@ public final class DisplayMotion {
     private final MotionEngine engine;
     private final Events events = new Events();
     private final Effects effects = new Effects(this);
+    // menus made for one player, main thread only
+    final List<Menu> ownedMenus = new ArrayList<>();
     private final BukkitTask snapshotTask;
     private final BukkitTask rideTask;
     private final Location rideScratch = new Location(null, 0, 0, 0);
@@ -262,6 +264,7 @@ public final class DisplayMotion {
                     scratch.getX(), scratch.getY(), scratch.getZ(), channel);
         }
         engine.publish(new Snapshot(++snapshots, count == views.length ? views : Arrays.copyOf(views, count)));
+        ownedMenus.removeIf(Menu::checkOwner);
     }
 
     private void followVehicles() {

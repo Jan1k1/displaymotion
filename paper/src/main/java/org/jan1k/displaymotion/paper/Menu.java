@@ -64,6 +64,7 @@ public final class Menu {
     private BlockData panel = Material.BLACK_STAINED_GLASS.createBlockData();
     private MotionDisplay display;
     private boolean closed;
+    private Player owner;
 
     Menu(DisplayMotion motion, Location location) {
         this.motion = motion;
@@ -125,7 +126,9 @@ public final class Menu {
         return open(null);
     }
 
-    /** Spawns the menu that only this player sees and can click. */
+    /**
+     * Spawns the menu that only this player sees and can click. It goes away when they leave the server.
+     */
     public Menu open(Player player) {
         requireNotOpen();
         if (buttons.isEmpty()) {
@@ -153,6 +156,8 @@ public final class Menu {
         display = model.spawn();
         if (player != null) {
             display.visibleByDefault(false).show(player);
+            owner = player;
+            motion.ownedMenus.add(this);
         }
         index = 0;
         for (Button button : buttons.values()) {
@@ -215,6 +220,19 @@ public final class Menu {
             throw new IllegalStateException("open the menu first");
         }
         return display;
+    }
+
+    // only for a menu of one player, a few times a second. true when the library can forget it
+    boolean checkOwner() {
+        if (!isOpen()) {
+            return true;
+        }
+        if (!owner.isConnected()) {
+            closed = true;
+            display.remove();
+            return true;
+        }
+        return false;
     }
 
     // main thread, from the display
