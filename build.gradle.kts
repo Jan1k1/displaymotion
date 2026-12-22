@@ -45,6 +45,12 @@ subprojects {
             (options as StandardJavadocDocletOptions).addBooleanOption("Xdoclint:all,-missing", true)
         }
 
+        val tagsHere = providers.exec { commandLine("git", "tag", "--points-at", "HEAD") }.standardOutput.asText
+        tasks.withType<PublishToMavenRepository>().configureEach {
+            val releaseTag = "v${project.version}"
+            onlyIf("only a commit tagged $releaseTag is published") { releaseTag in tagsHere.get().lines() }
+        }
+
         extensions.configure<PublishingExtension> {
             repositories {
                 // codemc gives every user an own repo. jenkins sets ORG_GRADLE_PROJECT_codemcUsername and codemcPassword
