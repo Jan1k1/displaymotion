@@ -107,6 +107,23 @@ lamp.block("base", Material.GOLD_BLOCK.createBlockData());
 - `lineWidth` (default 200), `textOpacity` (0 to 255), `textShadow`, `seeThrough` and `alignment` style text parts. Without a part name they only change the text parts. With a part name, a part that is not text throws `IllegalArgumentException`.
 - `item` and `block` swap what an item or block part shows. With a part name, the wrong kind of part throws `IllegalArgumentException`. Without a name, every part of that kind changes, and a display with none throws.
 
+## Custom heads
+
+A player head can wear any skin, so it is a small cube that you paint yourself. Players need no resource pack.
+
+```java
+ItemStack reel = Skin.texture(value, null).head();   // value from mineskin.org or a head site
+motion.model(location)
+        .item("reel", reel, Pose.IDENTITY.withOffset(0f, 0.25f, 0f))
+        .spawn();
+```
+
+- `head()` gives a normal `ItemStack`, so it also works with `motion.item(...)`, `display.item(part, ...)` and `menu.button(...)`.
+- At scale 1 the cube is half a block, and one pixel of the skin is as big as one pixel of a block.
+- The cube hangs **under** its offset. To center it, move it up by a quarter of its scale: scale 1 is `0.25`, scale 2 is `0.5`. It also turns around the middle of its top side.
+- Stretch it for other shapes. `withScale(2f, 2f, 0.1f)` is a flat sign.
+- `Skin.of(player).head()` is the head of that player.
+
 ## Mannequin NPCs
 
 Since 1.21.9 vanilla has a mannequin: a player shaped entity with any skin. displaymotion sends it as packets like the displays, so it is not a real entity on the server and costs nothing there.

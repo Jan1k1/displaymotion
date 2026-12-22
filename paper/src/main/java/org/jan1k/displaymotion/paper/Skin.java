@@ -1,14 +1,19 @@
 package org.jan1k.displaymotion.paper;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemProfile;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/** The skin of a mannequin, see {@link ModelBuilder#npc(String, Skin)}. */
+/** The skin of a mannequin, see {@link ModelBuilder#npc(String, Skin)}, or of a player head, see {@link #head()}. */
 public final class Skin {
 
     private final ItemProfile profile;
@@ -46,6 +51,24 @@ public final class Skin {
     /** The default skin, Steve or Alex. */
     public static Skin none() {
         return new Skin(new ItemProfile(null, null, List.of()));
+    }
+
+    /**
+     * A player head item with this skin, for {@link ModelBuilder#item(String, ItemStack, org.jan1k.displaymotion.Pose)},
+     * {@link Menu#button} or any other place that takes an item. It needs no resource pack. A skin from
+     * {@link #name(String)} has no texture in it, so some game versions show the default skin.
+     */
+    public ItemStack head() {
+        ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
+        if (profile.getName() == null && profile.getProperties().isEmpty()) {
+            return head;
+        }
+        PlayerProfile owner = Bukkit.createProfile(profile.getId(), profile.getName());
+        for (ItemProfile.Property property : profile.getProperties()) {
+            owner.setProperty(new ProfileProperty(property.getName(), property.getValue(), property.getSignature()));
+        }
+        head.editMeta(SkullMeta.class, meta -> meta.setPlayerProfile(owner));
+        return head;
     }
 
     ItemProfile profile() {

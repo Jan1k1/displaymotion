@@ -83,6 +83,8 @@ public final class ExamplePlugin extends JavaPlugin implements Listener {
     private static final long EFFECT_EVERY_TICKS = 60L;
 
     private static final List<String> EFFECTS = List.of("shatter", "tombstone", "swords", "soul");
+    // the arrow up head, a mojang skin made for decoration
+    private static final String ARROW_HEAD = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTE1NmIzMWNiZjhmNzc0NTQ3ZGMzZjk3MTNhNzcwZWNjNWM3MjdkOTY3Y2IwMDkzZjI2NTQ2YjkyMDQ1NzM4NyJ9fX0=";
 
     private final Map<UUID, MotionDisplay> displays = new HashMap<>();
     private final Map<UUID, String> killEffects = new HashMap<>();
@@ -201,6 +203,7 @@ public final class ExamplePlugin extends JavaPlugin implements Listener {
                 .then(Commands.literal("selfview").executes(context -> selfView(context.getSource())))
                 .then(Commands.literal("leaderboard").executes(context -> leaderboard(context.getSource())))
                 .then(Commands.literal("menu").executes(context -> menu(context.getSource())))
+                .then(Commands.literal("head").executes(context -> head(context.getSource())))
                 .then(Commands.literal("ease").executes(context -> easings(context.getSource())))
                 .then(dragons())
                 .then(spawns("npc", EnumSet.of(Part.TEXT), false, (player, options) -> npc(player, inFront(player, 4), options)))
@@ -804,6 +807,27 @@ public final class ExamplePlugin extends JavaPlugin implements Listener {
         shop.open(player);
         displays.put(id, shop.display());
         player.sendPlainMessage("click the buttons, close or /dm stop removes it");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    // custom heads need no resource pack. a cube, a flat sign and a thin bar, all with the middle at one height
+    private int head(CommandSourceStack source) {
+        if (!(source.getSender() instanceof Player player)) {
+            source.getSender().sendPlainMessage("players only");
+            return 0;
+        }
+        UUID id = player.getUniqueId();
+        MotionDisplay old = displays.remove(id);
+        if (old != null) {
+            old.remove();
+        }
+        ItemStack arrow = Skin.texture(ARROW_HEAD, null).head();
+        MotionDisplay display = motion.model(inFront(player, 3).add(0, 1.2, 0))
+                .item("cube", arrow, Pose.IDENTITY.withOffset(-1.2f, 0.25f, 0f))
+                .item("sign", arrow, Pose.IDENTITY.withOffset(0f, 0.5f, 0f).withScale(2f, 2f, 0.1f))
+                .item("bar", arrow, Pose.IDENTITY.withOffset(1.2f, 0.75f, 0f).withScale(0.2f, 3f, 0.2f))
+                .spawn();
+        displays.put(id, display);
         return Command.SINGLE_SUCCESS;
     }
 
