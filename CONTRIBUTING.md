@@ -24,7 +24,7 @@ cd displaymotion
 
 ### Test in game
 
-1. Run a Paper 26.3 server with the [PacketEvents](https://modrinth.com/plugin/packetevents) plugin, 2.14.0 or newer.
+1. Run a Paper 26.4 server with the [PacketEvents](https://modrinth.com/plugin/packetevents) plugin, 2.15.1 or newer.
 2. Put `example/build/libs/displaymotion-example-<version>.jar` in `plugins/`. Remove older copies first.
 3. Join and try `/dm showcase`. It spawns every example at once. `/dm stop` removes it.
 4. `/dm debug` writes what the library does with clicks and hitboxes to the server log.

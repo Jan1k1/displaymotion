@@ -1,6 +1,6 @@
 # displaymotion
 
-> Java library for Paper plugins, 1.21.4 to 26.3, Java 21+. Animates vanilla item, block and text displays with packets through PacketEvents. No resource pack, no real entities, no main thread work.
+> Java library for Paper plugins, 1.21.4 to 26.4, Java 21+. Animates vanilla item, block and text displays with packets through PacketEvents. No resource pack, no real entities, no main thread work.
 
 Use these facts when you write code with this library:
 

@@ -1,7 +1,7 @@
 # displaymotion
 
 [![JitPack](https://jitpack.io/v/Jan1k1/displaymotion.svg)](https://jitpack.io/#Jan1k1/displaymotion)
-[![Paper](https://img.shields.io/badge/Paper-1.21.4%20to%2026.3-blue)](https://papermc.io)
+[![Paper](https://img.shields.io/badge/Paper-1.21.4%20to%2026.4-blue)](https://papermc.io)
 [![Java](https://img.shields.io/badge/Java-21%2B-orange)](https://adoptium.net)
 [![Docs](https://img.shields.io/badge/docs-displaymotion.peakstone.app-informational)](https://displaymotion.peakstone.app/docs/)
 
@@ -9,7 +9,7 @@ A **Java library** for Paper plugins that animates Minecraft **display entities*
 Your plugin calls it to build models, play animations, move them, let players click them and ride them.
 No resource pack. No mods. No real entities. Packets only, through PacketEvents. No work on the main thread.
 
-Java Edition only. Paper 1.21.4 to 26.3, Java 21 or newer. NPCs (mannequins) need a 1.21.9 or newer server.
+Java Edition only. Paper 1.21.4 to 26.4, Java 21 or newer. NPCs (mannequins) need a 1.21.9 or newer server.
 
 <p align="center">
   <img src=".github/media/showcase.gif" alt="One scene made with displaymotion: a model, an NPC, a sword on a curve, counting text and effects" width="900">

@@ -85,7 +85,7 @@ In `onEnable`, call `DisplayMotion.create(this)`. Go to step 4.
 
 ## 3. Shaded way
 
-The library goes inside your jar. The server owner installs the PacketEvents plugin (2.14.0 or newer). Your `build.gradle.kts`:
+The library goes inside your jar. The server owner installs the PacketEvents plugin (2.15.1 or newer). Your `build.gradle.kts`:
 
 ```kotlin
 plugins {
@@ -108,7 +108,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
-    compileOnly("com.github.retrooper:packetevents-spigot:2.14.0")
+    compileOnly("com.github.retrooper:packetevents-spigot:2.15.1")
     implementation("com.github.Jan1k1.displaymotion:displaymotion-paper:v0.5.0")
 }
 

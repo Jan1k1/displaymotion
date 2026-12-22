@@ -7,7 +7,7 @@ dependencies {
     implementation(project(":paper"))
     // adventure comes along like in the real packetevents jar. paper loads its own copy first, ours only
     // fills the gaps, like nbt and the newer classes an older server doesnt have yet
-    implementation("com.github.retrooper:packetevents-spigot:2.14.0")
+    implementation("com.github.retrooper:packetevents-spigot:2.15.1")
     compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
 }
 
