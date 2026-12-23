@@ -5,5 +5,4 @@ api-version: "1.21.4"
 description: Lets Claude and other AI agents build animated models in your server over MCP.
 website: https://displaymotion.peakstone.app
 authors: [jan1k]
-depend: [DisplayMotion]
 folia-supported: false

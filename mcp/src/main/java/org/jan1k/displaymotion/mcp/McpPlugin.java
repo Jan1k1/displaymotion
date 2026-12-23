@@ -1,9 +1,12 @@
 package org.jan1k.displaymotion.mcp;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.PacketEventsAPI;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jan1k.displaymotion.Animation;
@@ -32,12 +35,26 @@ import java.util.concurrent.TimeUnit;
 
 public final class McpPlugin extends JavaPlugin implements McpServer.Tools {
 
+    private PacketEventsAPI<?> packetEvents;
     private DisplayMotion motion;
     private Studio studio;
     private McpServer server;
 
     @Override
+    public void onLoad() {
+        packetEvents = SpigotPacketEventsBuilder.build(this);
+        packetEvents.getSettings()
+                .checkForUpdates(false)
+                .bStats(false)
+                .debug(false)
+                .reEncodeByDefault(false);
+        PacketEvents.setAPI(packetEvents);
+        packetEvents.load();
+    }
+
+    @Override
     public void onEnable() {
+        packetEvents.init();
         saveDefaultConfig();
         String token = getConfig().getString("token", "");
         if (token.isBlank()) {
@@ -54,7 +71,7 @@ public final class McpPlugin extends JavaPlugin implements McpServer.Tools {
             String url = "http://127.0.0.1:" + server.port() + "/mcp";
             // not in the log, people paste their logs when they ask for help
             Files.writeString(getDataFolder().toPath().resolve("connect.txt"),
-                    "claude mcp add --transport http displaymotion " + url + " --header \"Authorization: Bearer " + token + "\"\n");
+                    "claude mcp add --scope user --transport http displaymotion " + url + " --header \"Authorization: Bearer " + token + "\"\n");
             getLogger().info("MCP is on " + url + ", the connect command is in plugins/DisplayMotionMCP/connect.txt");
         } catch (IOException e) {
             getLogger().severe("could not start the MCP server: " + e.getMessage() + ", is the port taken? see config.yml");
@@ -71,6 +88,9 @@ public final class McpPlugin extends JavaPlugin implements McpServer.Tools {
         }
         if (motion != null) {
             motion.close();
+        }
+        if (packetEvents != null) {
+            packetEvents.terminate();
         }
     }
 
