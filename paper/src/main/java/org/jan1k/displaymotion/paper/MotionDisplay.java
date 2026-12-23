@@ -516,7 +516,12 @@ public final class MotionDisplay {
     private MotionDisplay background(int part, Color color) {
         requireAlive();
         int argb = color == null ? PartState.DEFAULT_BACKGROUND : color.asARGB();
-        engine.submit(() -> engine.look(state, part, p -> p.background = argb));
+        engine.submit(() -> engine.look(state, part, p -> {
+            // the background is the whole color of a face, painting every text must not repaint the model
+            if (part != MotionEngine.ALL_PARTS || p.kind != PartState.FACE) {
+                p.background = argb;
+            }
+        }));
         return this;
     }
 

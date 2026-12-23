@@ -5,6 +5,7 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
@@ -26,6 +27,9 @@ public final class ModelBuilder {
 
     public static final int MAX_PARTS = 256;
     public static final int MAX_TEXT_LENGTH = 32_000;
+    private static final float SEAM = 0.002f;
+    private static final String[] SIDE_NAMES = {".front", ".back", ".right", ".left", ".top", ".bottom"};
+    private static final float[] SIDE_SHADE = {0.9f, 0.68f, 0.78f, 0.74f, 1f, 0.55f};
 
     private final DisplayMotion motion;
     private final Location location;
@@ -109,6 +113,67 @@ public final class ModelBuilder {
     public ModelBuilder text(String name, Component text, Pose pose, String parent) {
         checkText(text);
         return add(name, pose, parent, (id, parentIndex) -> PartState.text(name, id, parentIndex, text, pose));
+    }
+
+    /**
+     * Adds a flat square of one color, with no vanilla texture. It is 1 by 1 blocks times the pose scale,
+     * centered on the pose, and faces +Z. The game only draws its front.
+     */
+    public ModelBuilder face(String name, Color color, Pose pose) {
+        return face(name, color, pose, null);
+    }
+
+    /** Adds a flat square of one color that moves with its parent. */
+    public ModelBuilder face(String name, Color color, Pose pose, String parent) {
+        Objects.requireNonNull(color, "color");
+        int argb = color.asARGB();
+        return add(name, pose, parent, (id, parentIndex) -> PartState.face(name, id, parentIndex, argb, pose));
+    }
+
+    /**
+     * Adds a box of one color, centered on the pose, the pose scale is its size in blocks. The sides are
+     * a bit darker than the top, so the shape reads. {@code name} is a group, play an animation on it to move
+     * the whole box. A box is 7 parts: the group and {@code name.front}, {@code .back}, {@code .right},
+     * {@code .left}, {@code .top} and {@code .bottom}.
+     */
+    public ModelBuilder box(String name, Color color, Pose pose) {
+        return box(name, color, pose, null);
+    }
+
+    /** Adds a box of one color that moves with its parent. */
+    public ModelBuilder box(String name, Color color, Pose pose, String parent) {
+        Objects.requireNonNull(color, "color");
+        Objects.requireNonNull(pose, "pose");
+        group(name, pose.withScale(1f), parent);
+        Pose[] sides = boxSides(pose.scaleX(), pose.scaleY(), pose.scaleZ());
+        for (int i = 0; i < sides.length; i++) {
+            face(name + SIDE_NAMES[i], shaded(color, SIDE_SHADE[i]), sides[i], name);
+        }
+        return this;
+    }
+
+    // front, back, right, left, top, bottom
+    static Pose[] boxSides(float width, float height, float depth) {
+        // a hair bigger than the box, else you can see thru the edges
+        float w = width + SEAM;
+        float h = height + SEAM;
+        float d = depth + SEAM;
+        return new Pose[]{
+                side(0f, 0f, depth / 2f, 0f, 0f, w, h),
+                side(0f, 0f, -depth / 2f, 0f, 180f, w, h),
+                side(width / 2f, 0f, 0f, 0f, 90f, d, h),
+                side(-width / 2f, 0f, 0f, 0f, -90f, d, h),
+                side(0f, height / 2f, 0f, -90f, 0f, w, d),
+                side(0f, -height / 2f, 0f, 90f, 0f, w, d)};
+    }
+
+    private static Pose side(float x, float y, float z, float pitch, float yaw, float width, float height) {
+        return Pose.IDENTITY.withOffset(x, y, z).withRotation(pitch, yaw, 0f).withScale(width, height, 1f);
+    }
+
+    private static Color shaded(Color color, float light) {
+        return Color.fromARGB(color.getAlpha(), Math.round(color.getRed() * light),
+                Math.round(color.getGreen() * light), Math.round(color.getBlue() * light));
     }
 
     /** Adds an item part. It turns around the item center. */

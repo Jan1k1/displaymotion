@@ -98,6 +98,11 @@ final class Composer {
             if (part.isBlock() && part.centered) {
                 Affine.translate(local, 0, -0.5f, -0.5f, -0.5f);
             }
+            if (part.kind == PartState.FACE) {
+                // the background of a single space is 5 by 10 pixels of 1/40 block and starts 2 pixels left
+                Affine.translate(local, 0, -0.1f, -0.5f, 0f);
+                Affine.scale(local, 0, 8f, 4f, 1f);
+            }
             decomposer.decompose(local, 0, current, 0);
             boolean shown = hide(display, part);
             // the client does not draw it, so its frames can wait. sent stays what everyone has,
@@ -161,7 +166,7 @@ final class Composer {
     // the client measures the distance to the display spot, not to the part, so the way from there to the
     // part goes on top. never gets smaller, like the culling box. text has no size we know, it keeps the full range
     private boolean sizeRange(DisplayState display, PartState part) {
-        if (part.kind == PartState.TEXT || part.sized && part.sizeRange >= display.clientRange()) {
+        if (part.kind == PartState.TEXT || part.kind == PartState.FACE || part.sized && part.sizeRange >= display.clientRange()) {
             return false;
         }
         float low = part.isBlock() ? 0f : -0.5f;
@@ -289,7 +294,7 @@ final class Composer {
     // client only culls a display when width and height arent 0 and the box goes from the feet up
     // so a part only gets a box while all of it is above the spawn point. box never shrinks
     private boolean cullBox(PartState part, boolean upright) {
-        if (!upright || part.kind == PartState.TEXT || part.billboard != 0) {
+        if (!upright || part.kind == PartState.TEXT || part.kind == PartState.FACE || part.billboard != 0) {
             return noBox(part);
         }
         float low = part.isBlock() ? 0f : -0.5f;

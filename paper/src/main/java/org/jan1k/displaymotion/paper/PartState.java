@@ -16,6 +16,7 @@ final class PartState {
     static final int TEXT = 2;
     static final int GROUP = 3;
     static final int NPC = 4;
+    static final int FACE = 5;
     static final int DEFAULT_BACKGROUND = 0x40000000;
     static final int DEFAULT_LINE_WIDTH = 200;
     static final int SHADOW_FLAG = 0x01;
@@ -164,6 +165,13 @@ final class PartState {
 
     static PartState text(String name, int entityId, int parent, Component text, Pose pose) {
         return new PartState(name, entityId, parent, TEXT, null, 0, 0, text, pose);
+    }
+
+    // a text display nobody reads, only its background is seen, so it is a flat square of one color
+    static PartState face(String name, int entityId, int parent, int argb, Pose pose) {
+        PartState face = new PartState(name, entityId, parent, FACE, null, 0, 0, Component.text(" "), pose);
+        face.background = argb;
+        return face;
     }
 
     // groups are just a pivot, nothing gets spawned for them

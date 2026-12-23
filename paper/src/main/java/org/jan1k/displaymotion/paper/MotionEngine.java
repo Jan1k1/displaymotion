@@ -1744,7 +1744,7 @@ final class MotionEngine {
     private static EntityType entityType(PartState part) {
         return switch (part.kind) {
             case PartState.BLOCK -> EntityTypes.BLOCK_DISPLAY;
-            case PartState.TEXT -> EntityTypes.TEXT_DISPLAY;
+            case PartState.TEXT, PartState.FACE -> EntityTypes.TEXT_DISPLAY;
             case PartState.NPC -> EntityTypes.MANNEQUIN;
             default -> EntityTypes.ITEM_DISPLAY;
         };

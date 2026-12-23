@@ -248,7 +248,7 @@ final class DisplayPacket extends PacketWrapper<DisplayPacket> {
         writeFloat(part.shadowRadius);
         entry(SHADOW_STRENGTH_SLOT, floatType);
         writeFloat(part.shadowStrength);
-        if (part.kind == PartState.TEXT) {
+        if (part.kind == PartState.TEXT || part.kind == PartState.FACE) {
             entry(LINE_WIDTH_SLOT, intType);
             writeVarInt(part.lineWidth);
             entry(BACKGROUND_SLOT, intType);
