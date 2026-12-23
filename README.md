@@ -50,10 +50,15 @@ MotionDisplay sword = motion.item(location, ItemStack.of(Material.DIAMOND_SWORD)
 sword.play(Animations.popOut(10), sword::remove); // later: shrink, then remove
 ```
 
+## Build with Claude
+
+Put the `DisplayMotionMCP` jar next to `DisplayMotion.jar`, connect Claude Code and say *build a robot in front of me and make it wave*. It builds in your running server and checks its own work. New, it comes with the next release. [Setup](docs/mcp.md).
+
 ## What it does
 
 **Models**
 - Models from many blocks, items and texts, up to 256 parts. Parts have parents and move as one.
+- [Flat colors](docs/colors.md): squares and boxes of any color, no vanilla textures, no resource pack.
 - Import models and animations from Blockbench (`.bbmodel`) and BDEngine (`.bdengine`).
 
 **Animations**
@@ -89,10 +94,12 @@ Also online: [displaymotion.peakstone.app/docs](https://displaymotion.peakstone.
 - [Getting started](docs/getting-started.md): plugin way or shaded way, first display.
 - [Animations](docs/animations.md)
 - [Models](docs/models.md)
+- [Flat colors](docs/colors.md)
 - [Effects](docs/effects.md)
 - [Importing](docs/importing.md)
 - [Cookbook](docs/cookbook.md)
 - [How it works](docs/how-it-works.md)
+- [Build with Claude](docs/mcp.md)
 - AI tools: [llms.txt](llms.txt)
 
 ## Try it
@@ -111,6 +118,8 @@ The jar is `example/build/libs/displaymotion-example-<version>.jar`. Commands: `
 | --- | --- | --- |
 | `core` | Animations, poses, easing, matrix math. No Bukkit, no PacketEvents. Java 21. | MIT |
 | `paper` | Sends the frames to players. | GPL-3.0-only |
+| `plugin` | The `DisplayMotion.jar` for servers, PacketEvents inside. | GPL-3.0-only |
+| `mcp` | Lets AI tools build in the server. | GPL-3.0-only |
 | `example` | The test plugin. | GPL-3.0-only |
 
 PacketEvents is GPL-3.0, so the module that uses it is GPL-3.0 too. `core` stays MIT, so you can write your own sender. This is not legal advice.

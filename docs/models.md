@@ -2,7 +2,7 @@
 
 A model is many displays that move as one. Use a model when one block or item is not enough: a lamp, a windmill, a pet with a body and a head.
 
-Parts can be blocks, items or texts. Every part has a **name**. You use the name later to move or change that part.
+Parts can be blocks, items, texts or [flat colors](colors.md). Every part has a **name**. You use the name later to move or change that part.
 
 If you draw your model in an editor, read [Importing](importing.md) instead. This page is for building models in code.
 
