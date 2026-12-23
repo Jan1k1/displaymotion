@@ -6,16 +6,26 @@ It speaks MCP, the standard way to give an AI a set of tools, so other MCP clien
 
 ## Setup
 
-1. Put `DisplayMotion-<version>.jar` and `DisplayMotionMCP-<version>.jar` in `plugins/` and start the server. Use a test server. The MCP plugin comes with 0.7.0, until then `./gradlew build` makes both jars, in `plugin/build/libs/` and `mcp/build/libs/`.
-2. Open `plugins/DisplayMotionMCP/connect.txt` and run the command in it. It looks like this:
+You need a Paper 1.21.4 or newer server and [Claude Code](https://claude.com/claude-code) on the same computer. Use a test server. Folia is not supported.
+
+1. Download `DisplayMotionMCP-<version>.jar` from the [releases](https://github.com/Jan1k1/displaymotion/releases/latest), put it in `plugins/` and start the server. It is the only jar you need, the library and PacketEvents are inside.
+2. Open `plugins/DisplayMotionMCP/connect.txt` and run the command in it in a terminal. It looks like this:
 
 ```
-claude mcp add --transport http displaymotion http://127.0.0.1:25599/mcp --header "Authorization: Bearer <token>"
+claude mcp add --scope user --transport http displaymotion http://127.0.0.1:25599/mcp --header "Authorization: Bearer <token>"
 ```
 
 3. Join the server, start `claude` and ask: *Build a robot in front of me and make it wave.*
 
 New models grow from the ground up, so you can watch them being made.
+
+## If it does not work
+
+| What you see | Fix |
+| --- | --- |
+| `could not start the MCP server` in the server log | Another program uses the port. Change `port` in `plugins/DisplayMotionMCP/config.yml`, restart, then run the new command from `connect.txt`. |
+| Claude has no `displaymotion` tools | Start `claude` again after you add it. `claude mcp list` shows if it connects, the server has to be running. |
+| It does not connect after you changed the port or the token | `claude mcp remove displaymotion`, then run the command from `connect.txt` again. |
 
 ## What the AI can do
 
@@ -50,6 +60,7 @@ For code instead of live building, give Claude [`llms.txt`](../llms.txt), or cop
 ## Photos with real textures
 
 The plugin draws the photo itself. A server has no screen, so this is not a screenshot: there are no mobs or players in it.
-For real block textures, copy a Minecraft client jar from your PC (`.minecraft/versions/x/x.jar`) into
+For real block textures, copy a Minecraft client jar from your PC (`.minecraft/versions/x/x.jar`, on Windows
+`%APPDATA%\.minecraft\versions\x\x.jar`) into
 `plugins/DisplayMotionMCP/textures/` on the server. The newest jar or zip in that folder is used.
 The plugin does not ship or download Mojang's textures. Without a jar the blocks are flat colors.

@@ -28,10 +28,10 @@ Two ways. Both have the same API.
 
 ```kotlin
 repositories { maven("https://jitpack.io") }
-dependencies { compileOnly("com.github.Jan1k1.displaymotion:displaymotion-paper:v0.6.0") }
+dependencies { compileOnly("com.github.Jan1k1.displaymotion:displaymotion-paper:v0.7.0") }
 ```
 
-The same jars are on CodeMC. Use `maven("https://repo.codemc.io/repository/jan1k1/")` and `compileOnly("org.jan1k:displaymotion-paper:0.6.0")` if you do not want JitPack.
+The same jars are on CodeMC. Use `maven("https://repo.codemc.io/repository/jan1k1/")` and `compileOnly("org.jan1k:displaymotion-paper:0.7.0")` if you do not want JitPack.
 
 **Shaded way.** You put the library in your own jar with `implementation(...)`. The server owner installs the PacketEvents plugin and you write `depend: [packetevents]`. No extra jar from us.
 
@@ -52,7 +52,7 @@ sword.play(Animations.popOut(10), sword::remove); // later: shrink, then remove
 
 ## Build with Claude
 
-Put the `DisplayMotionMCP` jar next to `DisplayMotion.jar`, connect Claude Code and say *build a robot in front of me and make it wave*. It builds in your running server and checks its own work. New, it comes with the next release. [Setup](docs/mcp.md).
+Drop `DisplayMotionMCP.jar` from the [releases](https://github.com/Jan1k1/displaymotion/releases/latest) into `plugins/`, connect Claude Code and say *build a robot in front of me and make it wave*. It builds in your running server, no resource pack, and checks its own work. One jar, nothing else to install. [Setup](docs/mcp.md).
 
 ## What it does
 
@@ -119,7 +119,7 @@ The jar is `example/build/libs/displaymotion-example-<version>.jar`. Commands: `
 | `core` | Animations, poses, easing, matrix math. No Bukkit, no PacketEvents. Java 21. | MIT |
 | `paper` | Sends the frames to players. | GPL-3.0-only |
 | `plugin` | The `DisplayMotion.jar` for servers, PacketEvents inside. | GPL-3.0-only |
-| `mcp` | Lets AI tools build in the server. | GPL-3.0-only |
+| `mcp` | The `DisplayMotionMCP.jar`, lets AI tools build in the server. | GPL-3.0-only |
 | `example` | The test plugin. | GPL-3.0-only |
 
 PacketEvents is GPL-3.0, so the module that uses it is GPL-3.0 too. `core` stays MIT, so you can write your own sender. This is not legal advice.

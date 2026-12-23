@@ -1,6 +1,6 @@
 # Flat colors
 
-You can build with plain colored squares. No vanilla textures, no resource pack, any color you want. `face` and `box` come with 0.7.0, until then build from source with `./gradlew build`.
+You can build with plain colored squares. No vanilla textures, no resource pack, any color you want.
 
 The trick is vanilla: a text display whose text is one space shows only its background. `face` turns that background into an exact 1 by 1 square.
 
