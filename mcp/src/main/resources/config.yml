@@ -1,0 +1,4 @@
+# the server only listens on this computer (127.0.0.1)
+port: 25599
+# made on the first start, the connect command is in connect.txt
+token: ""

@@ -4,4 +4,4 @@ plugins {
 
 rootProject.name = "displaymotion"
 
-include("core", "paper", "plugin", "example")
+include("core", "paper", "plugin", "example", "mcp")

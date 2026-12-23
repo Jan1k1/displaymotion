@@ -1,0 +1,114 @@
+[
+  {
+    "name": "guide",
+    "description": "How to build and animate models with these tools. Read this before the first build.",
+    "inputSchema": {"type": "object", "properties": {}}
+  },
+  {
+    "name": "status",
+    "description": "Online players with their position, and the models that are in the world now.",
+    "inputSchema": {"type": "object", "properties": {}}
+  },
+  {
+    "name": "build",
+    "description": "Spawns a model from colored parts in the running server and returns a picture of it. The same name replaces the old model at the same place. See the guide for the part types.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "description": "a-z, 0-9, - and _"},
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {"enum": ["box", "face", "pixels"]},
+              "name": {"type": "string"},
+              "group": {"type": "string"},
+              "color": {"type": "string", "description": "#rrggbb, for box and face"},
+              "pos": {"type": "array", "items": {"type": "number"}, "description": "center [x, y, z] in blocks"},
+              "size": {"type": "array", "items": {"type": "number"}, "description": "box [width, height, depth], face [width, height]"},
+              "rot": {"type": "array", "items": {"type": "number"}, "description": "[pitch, yaw, roll] degrees"},
+              "rows": {"type": "array", "items": {"type": "string"}, "description": "pixels: rows from the top, one char per pixel, . is empty"},
+              "palette": {"type": "object", "description": "pixels: char to #rrggbb"},
+              "pixel": {"type": "number", "description": "pixels: size of one pixel in blocks"},
+              "depth": {"type": "number", "description": "pixels: thickness in blocks, 0 is a flat picture"}
+            },
+            "required": ["type", "pos"]
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "parent": {"type": "string"},
+              "pos": {"type": "array", "items": {"type": "number"}},
+              "rot": {"type": "array", "items": {"type": "number"}}
+            },
+            "required": ["name", "pos"]
+          }
+        },
+        "at": {
+          "type": "object",
+          "description": "where to put it, leave out to keep the old place or to use the first player",
+          "properties": {
+            "player": {"type": "string"},
+            "distance": {"type": "number"},
+            "world": {"type": "string"},
+            "x": {"type": "number"},
+            "y": {"type": "number"},
+            "z": {"type": "number"},
+            "yaw": {"type": "number"}
+          }
+        }
+      },
+      "required": ["name", "parts"]
+    }
+  },
+  {
+    "name": "animate",
+    "description": "Plays keyframes on a model, a group or a part. A new animation on the same target replaces the old one.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "target": {"type": "string", "description": "group or part name, leave out for the whole model"},
+        "loop": {"type": "boolean"},
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tick": {"type": "integer"},
+              "pos": {"type": "array", "items": {"type": "number"}},
+              "rot": {"type": "array", "items": {"type": "number"}},
+              "scale": {"type": "array", "items": {"type": "number"}},
+              "ease": {"type": "string"}
+            },
+            "required": ["tick"]
+          }
+        }
+      },
+      "required": ["name", "keyframes"]
+    }
+  },
+  {
+    "name": "preview",
+    "description": "A picture of a model, in its rest pose or, with tick, how its animations look at that moment.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "view": {"enum": ["angle", "front", "back", "side", "top"]},
+        "tick": {"type": "integer", "description": "20 ticks are a second, leave out for the rest pose"}
+      },
+      "required": ["name"]
+    }
+  },
+  {
+    "name": "remove",
+    "description": "Removes one model from the world, or all of them when the name is left out.",
+    "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}
+  }
+]
