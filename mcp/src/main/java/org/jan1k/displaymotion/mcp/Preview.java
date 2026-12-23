@@ -30,10 +30,10 @@ final class Preview {
     private Preview() {
     }
 
-    static byte[] png(Design design, String view, Map<String, Animation> moves, float tick) {
+    static byte[] png(BufferedImage image) {
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            ImageIO.write(render(design, view, moves, tick), "png", out);
+            ImageIO.write(image, "png", out);
             return out.toByteArray();
         } catch (IOException e) {
             throw new UncheckedIOException(e);

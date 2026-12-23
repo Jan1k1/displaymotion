@@ -240,6 +240,18 @@ record Design(Map<String, Group> groups, List<Leaf> leaves) {
         return leaves.stream().mapToInt(leaf -> leaf.box() ? 6 : 1).sum();
     }
 
+    // half width and height of an upright box around the model, for clicks and photos
+    float[] bounds() {
+        float wide = 0.25f;
+        float high = 0.5f;
+        for (Leaf leaf : leaves) {
+            float reach = Math.max(leaf.size()[0], leaf.size()[2]) / 2f;
+            wide = Math.max(wide, Math.max(Math.abs(leaf.pos()[0]), Math.abs(leaf.pos()[2])) + reach);
+            high = Math.max(high, leaf.pos()[1] + leaf.size()[1] / 2f);
+        }
+        return new float[]{wide, high};
+    }
+
     private static String name(String name, Set<String> taken) {
         if (name.isBlank() || name.indexOf('.') >= 0) {
             throw new IllegalArgumentException("'" + name + "' is not a name, use letters, numbers, - and _");

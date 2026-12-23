@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jan1k.displaymotion.Animation;
 import org.jan1k.displaymotion.Ease;
@@ -17,10 +18,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -99,8 +102,29 @@ public final class McpPlugin extends JavaPlugin implements McpServer.Tools {
                 Studio.Model model = onMain(() -> studio.model(require(name)));
                 String view = args.has("view") ? args.get("view").getAsString() : "angle";
                 Map<String, Animation> moves = args.has("tick") ? new HashMap<>(model.moves()) : Collections.emptyMap();
-                yield picture(new JsonArray(), model.design(), view, moves, args.has("tick") ? args.get("tick").getAsInt() : 0);
+                if (args.has("step")) {
+                    int step = args.get("step").getAsInt() - 1;
+                    if (step < 0 || step >= model.clicks().steps.size()) {
+                        throw new IllegalArgumentException("there are " + model.clicks().steps.size() + " click steps");
+                    }
+                    moves = new HashMap<>(model.moves());
+                    for (Studio.Move move : model.clicks().steps.get(step)) {
+                        moves.put(move.target(), move.animation());
+                    }
+                }
+                int tick = args.has("tick") ? args.get("tick").getAsInt() : 0;
+                yield picture(new JsonArray(), Preview.png(Preview.render(model.design(), view, moves, tick)));
             }
+            case "onclick" -> {
+                List<List<Studio.Move>> steps = steps(args);
+                onMain(() -> {
+                    studio.onClick(require(name), steps);
+                    return null;
+                });
+                yield McpServer.text("players can click " + name + " now, " + steps.size() + " steps. try it with click");
+            }
+            case "click" -> McpServer.text(onMain(() -> studio.press(require(name))));
+            case "photo" -> photo(require(name), args.has("player") ? args.get("player").getAsString() : null);
             case "remove" -> McpServer.text(onMain(() -> studio.remove(name)));
             default -> throw new IllegalArgumentException("there is no tool " + tool);
         };
@@ -114,13 +138,55 @@ public final class McpPlugin extends JavaPlugin implements McpServer.Tools {
         Path builds = Files.createDirectories(getDataFolder().toPath().resolve("builds"));
         Files.writeString(builds.resolve(name + ".json"), args.toString());
         String note = design.faces() > 1500 ? " that is a lot, players with a weak pc will feel it." : "";
-        return picture(McpServer.text("built " + name + ": " + design.faces() + " faces." + note), design, "angle", Collections.emptyMap(), 0);
+        return picture(McpServer.text("built " + name + ": " + design.faces() + " faces." + note), Preview.png(Preview.render(design, "angle")));
     }
 
-    private static JsonArray picture(JsonArray content, Design design, String view, Map<String, Animation> moves, int tick) {
+    private JsonArray photo(String name, String only) throws Exception {
+        Path folder = getDataFolder().toPath().resolve("textures").toAbsolutePath();
+        Photo.Shot shot;
+        boolean textured;
+        try (Textures textures = Textures.open(folder)) {
+            textured = textures != null;
+            shot = onMain(() -> {
+                Player player = only != null ? getServer().getPlayerExact(only)
+                        : getServer().getOnlinePlayers().stream().findFirst().orElse(null);
+                return studio.shot(name, player, textures);
+            });
+        }
+        byte[] png = Preview.png(Photo.render(shot, 1280, 720));
+        Path photos = Files.createDirectories(getDataFolder().toPath().resolve("photos"));
+        Path file = Files.write(photos.resolve(name + ".png"), png).toAbsolutePath();
+        String note = textured ? "" : ". flat colors only, for real textures put a minecraft client jar "
+                + "(.minecraft/versions/x/x.jar) into " + folder;
+        return picture(McpServer.text("photo of " + name + ", also saved to " + file
+                + ". if the user can not see tool pictures, send them that file" + note), png);
+    }
+
+    private List<List<Studio.Move>> steps(JsonObject args) {
+        List<List<Studio.Move>> steps = new ArrayList<>();
+        for (JsonElement step : args.getAsJsonArray("steps")) {
+            List<Studio.Move> moves = new ArrayList<>();
+            for (JsonElement element : step.getAsJsonArray()) {
+                JsonObject move = element.getAsJsonObject();
+                int ticks = 0;
+                for (JsonElement frame : move.getAsJsonArray("keyframes")) {
+                    ticks = Math.max(ticks, frame.getAsJsonObject().get("tick").getAsInt());
+                }
+                String target = move.has("target") ? move.get("target").getAsString() : null;
+                moves.add(new Studio.Move(target, animation(move), ticks));
+            }
+            steps.add(moves);
+        }
+        if (steps.isEmpty()) {
+            throw new IllegalArgumentException("steps is empty");
+        }
+        return steps;
+    }
+
+    private static JsonArray picture(JsonArray content, byte[] png) {
         JsonObject image = new JsonObject();
         image.addProperty("type", "image");
-        image.addProperty("data", Base64.getEncoder().encodeToString(Preview.png(design, view, moves, tick)));
+        image.addProperty("data", Base64.getEncoder().encodeToString(png));
         image.addProperty("mimeType", "image/png");
         content.add(image);
         return content;

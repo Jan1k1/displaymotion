@@ -26,6 +26,9 @@ New models grow from the ground up, so you can watch them being made.
 | `build` | Spawns a model and gets a picture of it back. |
 | `animate` | Plays keyframes on a model, a group or a part. |
 | `preview` | A picture from the front, back, side or top, also of an animation at a moment. |
+| `onclick` | Makes a model do something when a player clicks it. |
+| `click` | Tests a click. |
+| `photo` | A 1280x720 picture of a build and the blocks around it, right in your AI chat. Nobody has to be online. |
 | `remove` | Removes models. |
 
 The AI cannot see your screen. The plugin draws the pictures from the same parts, so the AI can check its own work.
@@ -43,3 +46,10 @@ Models are gone after a restart. The request that made each one is saved in `plu
 ## Write plugins with Claude
 
 For code instead of live building, give Claude [`llms.txt`](../llms.txt), or copy the [`skills/displaymotion`](../skills/displaymotion) folder into `.claude/skills/` in your plugin project.
+
+## Photos with real textures
+
+The plugin draws the photo itself. A server has no screen, so this is not a screenshot: there are no mobs or players in it.
+For real block textures, copy a Minecraft client jar from your PC (`.minecraft/versions/x/x.jar`) into
+`plugins/DisplayMotionMCP/textures/` on the server. The newest jar or zip in that folder is used.
+The plugin does not ship or download Mojang's textures. Without a jar the blocks are flat colors.

@@ -46,7 +46,18 @@ final class Studio {
     }
 
     // moves: what plays on each group or part, the null key is the whole model
-    record Model(Design design, Location at, List<Piece> pieces, Map<String, Animation> moves) {
+    record Model(Design design, Location at, List<Piece> pieces, Map<String, Animation> moves, Clicks clicks) {
+    }
+
+    record Move(String target, Animation animation, int ticks) {
+    }
+
+    // every click plays the next step
+    static final class Clicks {
+        List<List<Move>> steps = List.of();
+        private int next;
+        private int busyUntil;
+        private boolean hitbox;
     }
 
     private final DisplayMotion motion;
@@ -69,7 +80,7 @@ final class Studio {
             throw e;
         }
         remove(name);
-        Model model = new Model(design, at, pieces, new HashMap<>());
+        Model model = new Model(design, at, pieces, new HashMap<>(), new Clicks());
         models.put(name, model);
         return model;
     }
@@ -111,20 +122,160 @@ final class Studio {
 
     void animate(String name, String target, Animation animation) {
         Model model = model(name);
-        boolean found = false;
-        for (Piece piece : model.pieces()) {
-            if (target == null) {
-                piece.display().play(animation);
-                found = true;
-            } else if (piece.names().contains(target)) {
-                piece.display().play(target, animation);
-                found = true;
-            }
+        require(model, name, target);
+        play(model, target, animation, null);
+        model.moves().put(target, animation);
+    }
+
+    void onClick(String name, List<List<Move>> steps) {
+        Model model = model(name);
+        steps.forEach(step -> step.forEach(move -> require(model, name, move.target())));
+        Clicks clicks = model.clicks();
+        clicks.steps = steps;
+        clicks.next = 0;
+        if (!clicks.hitbox) {
+            float[] bounds = model.design().bounds();
+            MotionDisplay first = model.pieces().getFirst().display();
+            first.hitbox(Math.min(MotionDisplay.MAX_HITBOX_SIZE, bounds[0] * 2f), Math.min(MotionDisplay.MAX_HITBOX_SIZE, bounds[1]));
+            first.onClick(click -> press(name));
+            clicks.hitbox = true;
         }
-        if (!found) {
+    }
+
+    // what a player click does
+    String press(String name) {
+        Model model = model(name);
+        Clicks clicks = model.clicks();
+        if (clicks.steps.isEmpty()) {
+            return name + " does nothing on click yet, use onclick first";
+        }
+        int now = Bukkit.getCurrentTick();
+        if (now < clicks.busyUntil) {
+            return name + " is still moving from the last click";
+        }
+        int step = clicks.next++ % clicks.steps.size();
+        int longest = 0;
+        for (Move move : clicks.steps.get(step)) {
+            Animation idle = model.moves().get(move.target());
+            // after a click move the loop that was there goes on
+            play(model, move.target(), move.animation(),
+                    idle != null && idle.isEndless() ? () -> play(model, move.target(), idle, null) : null);
+            longest = Math.max(longest, move.ticks());
+        }
+        clicks.busyUntil = now + longest;
+        return "played step " + (step + 1) + " of " + clicks.steps.size() + ", it takes " + longest + " ticks";
+    }
+
+    private static void require(Model model, String name, String target) {
+        if (target != null && model.pieces().stream().noneMatch(piece -> piece.names().contains(target))) {
             throw new IllegalArgumentException("'" + name + "' has no group or part named '" + target + "'");
         }
-        model.moves().put(target, animation);
+    }
+
+    private static void play(Model model, String target, Animation animation, Runnable onEnd) {
+        for (Piece piece : model.pieces()) {
+            if (piece.display().isRemoved()) {
+                continue;
+            }
+            if (target == null) {
+                piece.display().play(animation, onEnd);
+            } else if (piece.names().contains(target)) {
+                piece.display().play(target, animation, onEnd);
+            }
+        }
+    }
+
+    // what a photo needs: the blocks around a build and everything built here, seen by the player or from the front
+    Photo.Shot shot(String name, Player player, Textures textures) {
+        Model model = model(name);
+        Location at = model.at();
+        float[] bounds = model.design().bounds();
+        long time = at.getWorld().getTime();
+        float light = daylight(time);
+        // reading the blocks also loads the chunks, the camera search needs them
+        List<Photo.Surface> surfaces = new ArrayList<>(Blocks.around(at, light, textures));
+        Location middle = at.clone().add(0, bounds[1] / 2, 0);
+        Location from = player != null && player.getWorld().equals(at.getWorld()) && player.getEyeLocation().distance(at) < 48
+                ? player.getEyeLocation() : viewpoint(middle, bounds);
+        float[] target = {(float) middle.getX(), (float) middle.getY(), (float) middle.getZ()};
+        float[] eye = {(float) from.getX(), (float) from.getY(), (float) from.getZ()};
+        double half = Math.max(bounds[1] * 0.65, bounds[0] * 1.3 * 9 / 16);
+        float fov = (float) Math.clamp(2 * Math.toDegrees(Math.atan(half / from.distance(middle))), 40, 75);
+        boolean day = light > 0.7f;
+        for (Model other : models.values()) {
+            if (other.at().getWorld().equals(at.getWorld())) {
+                for (Preview.Quad quad : inWorld(other)) {
+                    surfaces.add(new Photo.Surface(quad.corners(), null, null, quad.argb() & 0xffffff, 0f));
+                }
+            }
+        }
+        return new Photo.Shot(surfaces, eye, target, fov, day ? 0x78a7ff : 0x070a1f, day ? 0xc4dcff : 0x2a2150);
+    }
+
+    private static float daylight(long time) {
+        if (time < 12000) {
+            return 1f;
+        }
+        if (time < 13800) {
+            return 1f - (time - 12000) / 1800f * 0.55f;
+        }
+        return time < 22200 ? 0.45f : 0.45f + (time - 22200) / 1800f * 0.55f;
+    }
+
+    // in front of the build if nothing is in the way there, else further around it or higher up
+    private static Location viewpoint(Location middle, float[] bounds) {
+        double away = Math.max(bounds[0], bounds[1]) * 2 + 3;
+        Location best = middle;
+        int most = -1;
+        for (int lift : new int[]{1, 4, 8}) {
+            for (int turn : new int[]{0, -30, 30, -60, 60, 180}) {
+                double yaw = Math.toRadians(middle.getYaw() + turn);
+                Location eye = middle.clone().add(-Math.sin(yaw) * away, lift, Math.cos(yaw) * away);
+                int clear = clearRays(eye, middle, bounds, yaw);
+                if (clear == 4) {
+                    return eye;
+                }
+                if (clear > most) {
+                    most = clear;
+                    best = eye;
+                }
+            }
+        }
+        return best;
+    }
+
+    // how much of the build can be seen from there: its middle, top and both sides
+    private static int clearRays(Location eye, Location middle, float[] bounds, double yaw) {
+        if (!eye.getBlock().isPassable()) {
+            return 0;
+        }
+        Vector side = new Vector(Math.cos(yaw), 0, Math.sin(yaw)).multiply(bounds[0] * 0.7);
+        List<Vector> spots = List.of(new Vector(), new Vector(0, bounds[1] * 0.4, 0), side, side.clone().multiply(-1));
+        int clear = 0;
+        for (Vector spot : spots) {
+            Vector to = middle.toVector().add(spot).subtract(eye.toVector());
+            if (eye.getWorld().rayTraceBlocks(eye, to.clone().normalize(), to.length(), FluidCollisionMode.NEVER, true) == null) {
+                clear++;
+            }
+        }
+        return clear;
+    }
+
+    private static List<Preview.Quad> inWorld(Model model) {
+        List<Preview.Quad> quads = Preview.quads(model.design(), model.moves(), 0f);
+        double turn = Math.toRadians(model.at().getYaw());
+        float cos = (float) Math.cos(turn);
+        float sin = (float) Math.sin(turn);
+        for (Preview.Quad quad : quads) {
+            for (float[] corner : quad.corners()) {
+                float x = corner[0];
+                float z = corner[2];
+                corner[0] = (float) model.at().getX() + x * cos - z * sin;
+                corner[1] += (float) model.at().getY();
+                corner[2] = (float) model.at().getZ() + x * sin + z * cos;
+            }
+        }
+        return quads;
     }
 
     Model model(String name) {

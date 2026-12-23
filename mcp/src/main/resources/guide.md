@@ -48,6 +48,24 @@ A full spin is rot yaw 0 to 360.
 
 Check a move with `preview` and a `tick`. Building again with the same name removes its animations.
 
+## Clicks
+
+`onclick` makes a model react to players. Every step is a list of moves like in `animate`, but they play once.
+A part stays where the last keyframe left it, so end at the rest pose or put it back in the next step.
+Loops you set with `animate` go on after the step. Check a step with `preview`, `step` and a `tick`.
+
+    {"name": "chest", "steps": [
+      [{"target": "lid", "keyframes": [{"tick": 0}, {"tick": 12, "rot": [-100, 0, 0], "ease": "BACK_OUT"}]}],
+      [{"target": "lid", "keyframes": [{"tick": 0, "rot": [-100, 0, 0]}, {"tick": 10, "ease": "IN"}]}]]}
+
+## Photo
+
+`photo` gives you a picture of a build where it stands, with the blocks around it. Show it to the user when they ask.
+Nobody has to be online. The plugin draws it, so there are no mobs or players in it.
+
+For real block textures the owner puts a Minecraft client jar (`.minecraft/versions/x/x.jar`) into
+`plugins/DisplayMotionMCP/textures/`. Without it blocks are flat colors. The result tells you which one you got.
+
 ## Make it look good
 
 - Always look at the picture `build` returns, fix what is wrong, then build again with the same name.

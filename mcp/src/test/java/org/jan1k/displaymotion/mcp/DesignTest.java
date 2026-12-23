@@ -8,6 +8,7 @@ import org.jan1k.displaymotion.Pose;
 
 import java.awt.image.BufferedImage;
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -73,6 +74,40 @@ class DesignTest {
 
         assertEquals(0.5f, corner[0], 1e-4f);
         assertEquals(1.5f, corner[1], 1e-4f);
+    }
+
+    private static final float[][] WALL = {{1, 0, 5}, {-1, 0, 5}, {-1, 2, 5}, {1, 2, 5}};
+
+    private static BufferedImage photo(Photo.Surface... surfaces) {
+        return Photo.render(new Photo.Shot(List.of(surfaces), new float[]{0, 1, 0},
+                new float[]{0, 1, 5}, 70f, 0x000000, 0x000000), 160, 90);
+    }
+
+    @Test
+    void aPhotoSeesAWallAheadAndCutsTheFloorUnderTheCamera() {
+        var floor = new float[][]{{-9, 0, 9}, {9, 0, 9}, {9, 0, -9}, {-9, 0, -9}};
+
+        BufferedImage image = photo(new Photo.Surface(WALL, null, null, 0xff0000, 0f),
+                new Photo.Surface(floor, null, null, 0x00ff00, 0f));
+
+        assertEquals(0xff0000, image.getRGB(80, 45) & 0xffffff);
+        assertEquals(0x00ff00, image.getRGB(80, 85) & 0xffffff);
+        assertEquals(0x000000, image.getRGB(80, 2) & 0xffffff);
+        assertEquals(2f, parse("""
+                {"parts": [{"type": "box", "color": "#ff0000", "pos": [0, 1, 0], "size": [1, 2, 1]}]}""").bounds()[1], 1e-6f);
+    }
+
+    @Test
+    void aTextureIsTheRightWayUpAndItsHolesShowTheSky() {
+        var tile = new Textures.Tile(2, 2, new int[]{0xffff0000, 0xff00ff00, 0xff0000ff, 0x00ffffff});
+        var uv = new float[][]{{0, 1}, {1, 1}, {1, 0}, {0, 0}};
+
+        BufferedImage image = photo(new Photo.Surface(WALL, tile, uv, 0xffffff, 0f));
+
+        assertEquals(0xff0000, image.getRGB(74, 39) & 0xffffff);
+        assertEquals(0x00ff00, image.getRGB(86, 39) & 0xffffff);
+        assertEquals(0x0000ff, image.getRGB(74, 51) & 0xffffff);
+        assertEquals(0x000000, image.getRGB(86, 51) & 0xffffff);
     }
 
     @Test

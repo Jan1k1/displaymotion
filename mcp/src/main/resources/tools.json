@@ -101,8 +101,49 @@
       "properties": {
         "name": {"type": "string"},
         "view": {"enum": ["angle", "front", "back", "side", "top"]},
-        "tick": {"type": "integer", "description": "20 ticks are a second, leave out for the rest pose"}
+        "tick": {"type": "integer", "description": "20 ticks are a second, leave out for the rest pose"},
+        "step": {"type": "integer", "description": "show this click step, the first is 1"}
       },
+      "required": ["name"]
+    }
+  },
+  {
+    "name": "onclick",
+    "description": "Makes a model clickable. Each click of a player plays the next step, after the last one it starts over. A step is a list of moves that play together.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {"type": "string", "description": "group or part name, leave out for the whole model"},
+                "loop": {"type": "boolean"},
+                "keyframes": {"type": "array", "items": {"type": "object"}, "description": "like in animate"}
+              },
+              "required": ["keyframes"]
+            }
+          }
+        }
+      },
+      "required": ["name", "steps"]
+    }
+  },
+  {
+    "name": "click",
+    "description": "Does what a click of a player does, to test onclick.",
+    "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}
+  },
+  {
+    "name": "photo",
+    "description": "A 1280x720 picture of a build and the blocks around it, seen by a player, or from the front when nobody is online. The plugin draws it, with game textures when the server has them. No mobs or players. Show it to the user.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "player": {"type": "string", "description": "whose view, leave out for anyone online"}},
       "required": ["name"]
     }
   },
